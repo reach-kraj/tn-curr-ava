@@ -1,5 +1,4 @@
 # Deploys the static site to Firebase Hosting (bogiey.web.app) on every push to main.
-# Cloudflare builds the same commit separately as a mirror.
 name: Deploy to Firebase Hosting
 
 on:

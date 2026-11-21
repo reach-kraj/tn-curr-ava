@@ -50,8 +50,6 @@ next-env.d.ts
 # data build cache
 /.cache/
 
-# cloudflare
-.wrangler/
 
 # firebase
 .firebase/

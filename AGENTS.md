@@ -20,7 +20,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - GTFS → dataset logic is `src/lib/buildDataset.ts`, shared by `scripts/build-data.ts` and the in-browser Sync (`src/workers/sync.worker.ts`, result saved in localStorage `tn.dataset`).
 - Run `bun run check` before committing.
 - SEO/AEO: metadata in `src/app/layout.tsx`; JSON-LD (WebApplication + FAQPage), FAQ and footer are rendered into the static HTML by `src/app/page.tsx`; FAQ text lives in `src/lib/faq.ts`. `robots.ts`, `sitemap.ts`, `manifest.ts`, `opengraph-image.tsx` are static.
-- Set `NEXT_PUBLIC_SITE_URL` (Cloudflare build variable) to the live address so canonical links, sitemap and share previews are correct (`src/lib/site.ts`).
-- Cache/security headers for Cloudflare static assets: `public/_headers`.
+- `SITE_URL` (`src/lib/site.ts`, default `https://bogiey.web.app`, override with `NEXT_PUBLIC_SITE_URL`) drives canonical links, sitemap and share previews.
 - The Advance/Holidays tabs are lazy-loaded (`next/dynamic`); keep heavy, rarely used UI out of the first bundle.
-- Hosting: main site is Firebase Hosting `https://bogiey.web.app` (project `bogiey`, `firebase.json`, deployed by `.github/workflows/firebase-deploy.yml` with secret `FIREBASE_SERVICE_ACCOUNT_BOGIEY`). Cloudflare (Workers static assets, `wrangler.jsonc`) builds the same commit as a mirror. Keep cache/security headers in `public/_headers` and `firebase.json` in sync. Canonical/sitemap always point at `SITE_URL`.
+- Hosting: main site is Firebase Hosting `https://bogiey.web.app` (project `bogiey`, `firebase.json`, deployed by `.github/workflows/firebase-deploy.yml` with secret `FIREBASE_SERVICE_ACCOUNT_BOGIEY`). Cache/security headers live in `firebase.json`. Keep `public/google1d02e4626273c2fd.html` (Search Console verification); `cleanUrls` is off so it is served without a redirect.

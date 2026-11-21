@@ -3,7 +3,7 @@
     "public": "out",
     "cleanUrls": false,
     "trailingSlash": false,
-    "ignore": ["_headers", "**/.*"],
+    "ignore": ["**/.*"],
     "headers": [
       {
         "source": "**",

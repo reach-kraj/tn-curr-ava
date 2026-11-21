@@ -13,7 +13,7 @@ Opens on Tambaram (TBM) by default. Example: 16103 Tambaram → Rameswaram leave
 - Reminders: Google Calendar link, `.ics` file with alarms (10 min before + at opening), share sheet
 - **Advance booking & festivals** tab: when booking opens (60 days before the source-station journey date, 8:00 AM IST; Tatkal the day before), plus Tamil Nadu holidays (G.O.(Ms.) No.613, 06.10.2026) grouped into long weekends with go/return booking dates and reminders
 - **Sync** button: downloads the latest GTFS feed in the browser (web worker), rebuilds the Tamil Nadu timetable if newer and keeps it on the device
-- Hosted on Cloudflare Workers static assets (`wrangler.jsonc`)
+- Hosted on Firebase Hosting: https://bogiey.web.app (`firebase.json`)
 
 ## Commands (bun)
 
@@ -24,12 +24,13 @@ Opens on Tambaram (TBM) by default. Example: 16103 Tambaram → Rameswaram leave
 | `bun run data` | Rebuild `public/data/tn.json` from the GTFS feed (`--refresh` to re-download) |
 | `bun run check` | Typecheck, lint, tests, production build |
 | `bun run build` | Static export to `out/` |
-| `bunx wrangler dev` | Serve `out/` exactly as Cloudflare will |
+| `firebase serve --only hosting` | Serve `out/` locally as Firebase will (after `bun run build`) |
 
-## Cloudflare (Git-connected Worker)
+## Deploy (Firebase Hosting)
 
-- Build command: `bun run build`
-- Deploy command: `npx wrangler deploy`
+- Every push to `main` runs `.github/workflows/firebase-deploy.yml`: `bun install`, `bun run build`, deploy `out/` to project `bogiey`.
+- Needs the GitHub secret `FIREBASE_SERVICE_ACCOUNT_BOGIEY` (a Firebase service-account key).
+- Manual deploy: `bun run build && firebase deploy --only hosting`.
 
 ## Data
 
@@ -41,5 +42,6 @@ The booking rule (10 h default, 8 h reported 2025 rule, 4 h) is selectable in th
 
 ## Deploy settings
 
-- Build variable `NEXT_PUBLIC_SITE_URL` = the live address (e.g. `https://your-domain`), used for canonical links, the sitemap and share previews.
-- `public/_headers` sets long-term caching for `/_next/static/*`, an hour (+ stale-while-revalidate) for the timetable, and basic security headers.
+- `SITE_URL` in `src/lib/site.ts` (default `https://bogiey.web.app`, override with `NEXT_PUBLIC_SITE_URL` at build time) is used for canonical links, the sitemap and share previews.
+- `firebase.json` sets long-term caching for `/_next/static/*`, an hour (+ stale-while-revalidate) for the timetable, and basic security headers.
+- `public/google1d02e4626273c2fd.html` verifies the site in Google Search Console: keep it.
