@@ -472,7 +472,7 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
           {tab === "now" && (
             <div id="panel-now" role="tabpanel" aria-labelledby="tab-now" className="panel-now">
               <div className="toolbar">
-                <div className="seg" role="group" aria-label="Current availability rule">
+                <div className="seg rule-select" role="group" aria-label="Current availability rule">
                   {(["10", "8", "4"] as Rule[]).map((r) => (
                     <button key={r} type="button" aria-pressed={rule === r} onClick={() => { setRule(r); store.set("tn.rule", r); }}>{RULES[r].label}</button>
                   ))}
