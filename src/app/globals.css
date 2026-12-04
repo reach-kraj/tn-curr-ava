@@ -850,6 +850,13 @@ body { font-size: 1rem; line-height: 1.5; background: var(--bg); }
 .next-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
 .next-remind { display: flex; }
 .lw-row > .rm, .fest-main > .rm { margin-top: 0.3rem; align-self: flex-start; }
+@media (max-width: 1020px) {
+  .next-remind .rm { width: 100%; }
+  .next-remind .rm-pop { position: static; width: min(22rem, 100%); margin-top: 0.4rem; }
+}
+@media (width > 1020px) {
+  .next-wrap:has(.rm.open) { z-index: 1; }
+}
 
 /* ================= phones: tabs right under the journey, pinned while scrolling ================= */
 @media (max-width: 760px) {
