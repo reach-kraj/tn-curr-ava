@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import StationSearch, { type TrainHit } from "./StationSearch";
 import StationPicker, { type PickOption } from "./StationPicker";
 import TrainCard from "./TrainCard";
@@ -189,17 +190,48 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
 
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(id); }, []);
 
+  // Phones: the search sits behind an icon and slides over the top bar when opened.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchToggle = useRef<HTMLButtonElement>(null);
+  const openSearch = useCallback(() => {
+    // render it visible first, so focus() works in the same tap and the keyboard comes up
+    flushSync(() => setSearchOpen(true));
+    document.getElementById("station-search")?.focus();
+  }, []);
+  const closeSearch = useCallback((returnFocus: boolean) => {
+    setSearchOpen(false);
+    if (returnFocus) searchToggle.current?.focus();
+    else (document.activeElement as HTMLElement | null)?.blur();
+  }, []);
+
   // "/" focuses the search, as on most transport sites
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) {
         e.preventDefault();
-        document.getElementById("station-search")?.focus();
+        openSearch();
       }
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
+  }, [openSearch]);
+
+  // Phones: sticky headers sit under the top bar, so keep --mtop equal to its real height.
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>(".app > .topbar");
+    if (!bar) return;
+    const phone = matchMedia("(max-width: 760px)");
+    const root = document.documentElement.style;
+    const sync = () => {
+      if (phone.matches) root.setProperty("--mtop", `${bar.offsetHeight}px`);
+      else root.removeProperty("--mtop");
+    };
+    const ro = new ResizeObserver(sync);
+    ro.observe(bar);
+    phone.addEventListener("change", sync);
+    sync();
+    return () => { ro.disconnect(); phone.removeEventListener("change", sync); root.removeProperty("--mtop"); };
   }, []);
 
   const sel = byCode.get(selCode) ?? stations[0];
@@ -344,14 +376,35 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
     <div className={`app tab-${tab}`}>
       <a className="skip" href="#board">Skip to trains</a>
 
-      <header className="topbar">
+      <header className={`topbar${searchOpen ? " search-open" : ""}`}>
         <div className="wrap topbar-in">
           <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); }}>
             <TrainLogo /><span className="brand-text"><b>Bogiey</b><small>Train &amp; booking times</small></span>
           </a>
-          <div className="topbar-search">
-            <StationSearch stations={stations} trains={trainHits} onPick={selectStation} onPickTrain={pickTrain} />
+          <button ref={searchToggle} type="button" className="search-toggle" aria-label="Search a station or train"
+            aria-expanded={searchOpen} aria-controls="topbar-search" onClick={openSearch}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+          <div className="topbar-search" id="topbar-search"
+            onKeyDown={(e) => {
+              // Escape clears the text first (StationSearch), then closes the bar on phones
+              if (e.key === "Escape" && searchOpen && (e.target as HTMLInputElement).value === "") closeSearch(true);
+            }}
+            onBlur={(e) => {
+              const input = document.getElementById("station-search") as HTMLInputElement | null;
+              if (searchOpen && !e.currentTarget.contains(e.relatedTarget as Node | null) && !input?.value) setSearchOpen(false);
+            }}>
+            <StationSearch stations={stations} trains={trainHits}
+              onPick={(s) => { selectStation(s); closeSearch(false); }}
+              onPickTrain={(ti) => { pickTrain(ti); closeSearch(false); }} />
             <kbd className="kbd-hint" aria-hidden="true">/</kbd>
+            <button type="button" className="search-close" aria-label="Close search" onClick={() => closeSearch(true)}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
           </div>
           <BookButton label="Book tickets" size="sm" className="topbar-book" />
           <SyncButton data={data} onData={onData} className="topbar-sync" />

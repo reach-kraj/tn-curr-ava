@@ -1483,3 +1483,43 @@ body::before {
   }
   .sk-tabs .sk-tab { height: 2.9rem; border-radius: 14px; }
 }
+
+/* ================= phones: search folds into an icon beside Book tickets ================= */
+.search-toggle, .search-close { display: none; }
+@media (max-width: 760px) {
+  :root { --mtop: 3.6rem; }              /* one-row top bar; App keeps it exact via ResizeObserver */
+  .topbar-in { position: relative; flex-wrap: nowrap; }
+  .brand { order: 1; margin-right: auto; }
+  .search-toggle { order: 2; }
+  .topbar-book { order: 3; margin-left: 0; }
+  .topbar-sync { order: 4; margin-left: 0; }
+  .search-toggle, .search-close {
+    display: inline-grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; padding: 0;
+    border-radius: 999px; border: 1px solid #cfd8e4; background: #f6f8fb; color: var(--ink); cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .search-close { border-color: transparent; background: transparent; color: var(--muted); }
+  .search-toggle:active, .search-close:active { transform: scale(0.92); }
+
+  /* the search slides out from the right over the whole bar, then hands back the row when closed */
+  .topbar-search {
+    position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: 2; order: 5;
+    display: flex; align-items: center; gap: 0.4rem; max-width: none; margin: 0;
+    padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(0.6rem, env(safe-area-inset-right, 0px));
+    background: var(--surface, #fff);
+    clip-path: inset(0 0 0 100%); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: clip-path 0.26s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s, visibility 0s 0.26s;
+  }
+  .topbar.search-open .topbar-search {
+    clip-path: inset(0 0 -100vh 0); opacity: 1; visibility: visible; pointer-events: auto;   /* -100vh keeps the results list visible */
+    transition: clip-path 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s, visibility 0s;
+  }
+  .topbar-search .search { flex: 1; min-width: 0; transform: translateX(1.25rem); transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .topbar.search-open .topbar-search .search { transform: none; }
+  .topbar-search .search input { height: 2.5rem; }
+
+  /* loading placeholder: the same one-row bar */
+  .skeleton .topbar-in { flex-wrap: nowrap; }
+  .sk-search { order: 2; flex: none; width: 2.5rem; height: 2.5rem; margin: 0; border-radius: 999px !important; }
+  .skeleton .sk-pill { order: 3; }
+}
