@@ -1447,20 +1447,20 @@ body::before {
 /* ================= phones: Current · Advance · Holidays as a bottom tab bar ================= */
 .tab-ico { display: none; }
 @media (max-width: 760px) {
-  body { padding-bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px)); }
+  body { padding-bottom: calc(3.9rem + env(safe-area-inset-bottom, 0px)); }
   .content > .tabs {
     position: fixed; inset: auto 0 0 0; top: auto; z-index: 40; order: 0;
     display: flex; gap: 0.35rem; margin: 0; overflow: visible;
-    padding: 0.45rem max(0.6rem, env(safe-area-inset-left, 0px)) calc(0.45rem + env(safe-area-inset-bottom, 0px)) max(0.6rem, env(safe-area-inset-right, 0px));
+    padding: 0.3rem max(0.6rem, env(safe-area-inset-left, 0px)) calc(0.3rem + env(safe-area-inset-bottom, 0px)) max(0.6rem, env(safe-area-inset-right, 0px));
     border-radius: 20px 20px 0 0; border-top: 1px solid var(--line);
     background: rgb(255 255 255 / 0.985); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);
     box-shadow: 0 -8px 24px rgb(15 26 42 / 0.1);
   }
   .tabs [role="tab"] {
-    flex: 1; flex-direction: column; gap: 0.15rem; min-height: 3.6rem; padding: 0.4rem 0.25rem;
+    flex: 1; flex-direction: column; gap: 0.1rem; min-height: 2.9rem; padding: 0.25rem;
     border-radius: 14px; font-size: 0.75rem; font-weight: 700; color: var(--muted); box-shadow: none;
   }
-  .tab-ico { display: block; }
+  .tab-ico { display: block; width: 20px; height: 20px; }
   .tabs [role="tab"]:not([aria-selected="true"]) .tab-ico { color: var(--tab-line); }
   .tabs [role="tab"]:hover:not([aria-selected="true"]) { background: var(--tab-fill); }
   .tabs [role="tab"][aria-selected="true"] { background: var(--tab-on); color: var(--tab-on-ink); box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--tab-on) 70%, transparent); }
@@ -1471,15 +1471,15 @@ body::before {
   .sec-h { top: var(--mtop); }
   .card { scroll-margin-top: calc(var(--mtop) + 3.5rem); }
   [role="tabpanel"] { scroll-margin-top: calc(var(--mtop) + 0.5rem); }
-  .undo-region { bottom: calc(5.4rem + env(safe-area-inset-bottom, 0px)); }
+  .undo-region { bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px)); }
 }
 /* the loading skeleton puts its tab placeholders in the same bottom bar */
 @media (max-width: 760px) {
   .sk-tabs {
     position: fixed; inset: auto 0 0 0; z-index: 40; margin: 0; gap: 0.35rem;
-    padding: 0.45rem max(0.6rem, env(safe-area-inset-left, 0px)) calc(0.45rem + env(safe-area-inset-bottom, 0px)) max(0.6rem, env(safe-area-inset-right, 0px));
+    padding: 0.3rem max(0.6rem, env(safe-area-inset-left, 0px)) calc(0.3rem + env(safe-area-inset-bottom, 0px)) max(0.6rem, env(safe-area-inset-right, 0px));
     border-radius: 20px 20px 0 0; border-top: 1px solid var(--line); background: rgb(255 255 255 / 0.985);
     box-shadow: 0 -8px 24px rgb(15 26 42 / 0.1);
   }
-  .sk-tabs .sk-tab { height: 3.6rem; border-radius: 14px; }
+  .sk-tabs .sk-tab { height: 2.9rem; border-radius: 14px; }
 }
