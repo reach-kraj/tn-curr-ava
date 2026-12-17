@@ -1523,3 +1523,15 @@ body::before {
   .sk-search { order: 2; flex: none; width: 2.5rem; height: 2.5rem; margin: 0; border-radius: 999px !important; }
   .skeleton .sk-pill { order: 3; }
 }
+
+/* ================= phones: top bar and tab bar slide away while scrolling down ================= */
+@media (max-width: 760px) {
+  .app > .topbar, .content > .tabs, .sec-h {
+    transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s;
+  }
+  /* the status-bar inset stays covered so page text never runs under the clock */
+  :root[data-bars="hidden"] .app > .topbar:not(.search-open) { translate: 0 calc(-100% + env(safe-area-inset-top, 0px)); box-shadow: none; }
+  :root[data-bars="hidden"] .content > .tabs { translate: 0 calc(100% + 1px); box-shadow: none; }
+  :root[data-bars="hidden"]:not(:has(.topbar.search-open)) .sec-h { top: env(safe-area-inset-top, 0px); }
+  :root[data-bars="hidden"] .undo-region { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+}

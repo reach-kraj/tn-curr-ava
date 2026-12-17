@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useHideOnScroll } from "./useHideOnScroll";
 import { flushSync } from "react-dom";
 import StationSearch, { type TrainHit } from "./StationSearch";
 import StationPicker, { type PickOption } from "./StationPicker";
@@ -233,6 +234,8 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
     sync();
     return () => { ro.disconnect(); phone.removeEventListener("change", sync); root.removeProperty("--mtop"); };
   }, []);
+  // Phones: the top bar and bottom tab bar slide away while scrolling down, back on scroll up.
+  useHideOnScroll(".topbar, #tabs", "(max-width: 760px)");
 
   const sel = byCode.get(selCode) ?? stations[0];
   const selectStation = useCallback((s: Station) => {
