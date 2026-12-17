@@ -15,6 +15,7 @@ import SyncButton, { DATASET_KEY } from "./SyncButton";
 import dynamic from "next/dynamic";
 import DateTile from "./DateTile";
 import TrainLoader from "./TrainLoader";
+import { UndoProvider, useUndo } from "./Undo";
 import type { Dataset, Station, TrainStop } from "@/lib/types";
 import {
   RULES, addDays, clock, clockAt, dayLabel, dayWord, departures, duration, shortName, status, toStations, todayIst, type Rule,
@@ -60,7 +61,7 @@ export default function App() {
     );
   }
   if (!data) return <Skeleton />;
-  return <Explorer data={data} onData={setData} />;
+  return <UndoProvider><Explorer data={data} onData={setData} /></UndoProvider>;
 }
 
 /** Page-shaped placeholder shown while the timetable loads (also the static HTML on refresh). */
@@ -110,10 +111,14 @@ function Skeleton() {
 }
 
 type Tab = "now" | "advance" | "holidays";
-const TABS: { id: Tab; label: string; short: string }[] = [
-  { id: "now", label: "Current availability", short: "Current" },
-  { id: "advance", label: "Advance booking", short: "Advance" },
-  { id: "holidays", label: "Holidays & long weekends", short: "Holidays" },
+const ico = (d: string) => (
+  <svg className="tab-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+// icons show only in the phone bottom bar
+const TABS: { id: Tab; label: string; short: string; icon: React.ReactNode }[] = [
+  { id: "now", label: "Current availability", short: "Current", icon: ico("M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z") },
+  { id: "advance", label: "Advance booking", short: "Advance", icon: ico("M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 16l2 2 4-4") },
+  { id: "holidays", label: "Holidays & long weekends", short: "Holidays", icon: ico("M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z") },
 ];
 
 function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => void }) {
@@ -259,6 +264,20 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
   const nFilters = activeCount(bf);
   const nOpt = nFilters + (query.trim() ? 1 : 0);
   const toggleIn = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const showUndo = useUndo();
+  // clear at once, then offer Undo instead of asking first
+  const clearFilters = () => {
+    const before = { bf, query };
+    setBf(NO_FILTERS); setQuery("");
+    showUndo({ message: `${nOpt} ${nOpt === 1 ? "filter" : "filters"} cleared.`, onUndo: () => { setBf(before.bf); setQuery(before.query); } });
+  };
+  const clearTo = () => {
+    const was = bf.to;
+    setBf((f) => ({ ...f, to: "" }));
+    showUndo({ message: `To ${shortName(stationName(was))} cleared.`, onUndo: () => setBf((f) => ({ ...f, to: was })) });
+  };
+  const canSwap = !!bf.to && byCode.has(bf.to);
+  const swapWhy = bf.to ? "Swap works when To is a Tamil Nadu station." : "Choose a To station first, then swap.";
 
   const today = todayIst(now);
   const firstUpcoming = travelDay === today && sort === "dep" && (showLeft || !foldLeft) ? rows.find((r) => r.hereDep > now)?.ti : undefined;
@@ -297,21 +316,20 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
     showTrain(ti);
   };
   const toggle = useCallback((ti: number) => setOpenTi((o) => (o === ti ? null : ti)), []);
-  const planFor = (day: string) => {
-    setPlanDay(day);
-    setTab("advance");
-    requestAnimationFrame(() => document.getElementById("tabs")?.scrollIntoView({ block: "start", behavior: "smooth" }));
-  };
   // after switching, show the new tab from its top if we were scrolled past it
-  const goTab = (t: Tab) => {
+  // (on phones the tabs are a bottom bar, so measure against the top bar instead)
+  const goTab = (t: Tab, smooth = false) => {
     setTab(t);
     requestAnimationFrame(() => {
       const panel = document.getElementById(`panel-${t}`);
       const tabs = document.getElementById("tabs");
       if (!panel || !tabs) return;
-      if (panel.getBoundingClientRect().top < tabs.getBoundingClientRect().bottom) panel.scrollIntoView({ block: "start" });
+      const atBottom = getComputedStyle(tabs).position === "fixed";
+      const edge = atBottom ? document.querySelector(".topbar")?.getBoundingClientRect().bottom ?? 0 : tabs.getBoundingClientRect().bottom;
+      if (panel.getBoundingClientRect().top < edge) panel.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
     });
   };
+  const planFor = (day: string) => { setPlanDay(day); goTab("advance", true); };
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     const n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!n && e.key !== "Home" && e.key !== "End") return;
@@ -361,13 +379,17 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
             <div className="jb-route">
               <StationPicker label="From" value={{ code: sel.code, name: shortName(sel.name) }} options={fromOptions} placeholder="Boarding station"
                 onChange={(c) => { const s = c ? byCode.get(c) : null; if (s) selectStation(s); }} />
-              <button type="button" className="swap" disabled={!bf.to || !byCode.has(bf.to)}
-                onClick={() => { const back = byCode.get(bf.to)!; const from = sel.code; selectStation(back); setBf((f) => ({ ...f, to: from })); }}
-                aria-label="Swap From and To" title={bf.to && !byCode.has(bf.to) ? "Swap works when To is in Tamil Nadu" : "Swap From and To"}>
+              <button type="button" className="swap" aria-disabled={!canSwap} aria-describedby={canSwap ? undefined : "swap-why"}
+                onClick={() => {
+                  if (!canSwap) { setGeo({ busy: false, msg: swapWhy }); return; }
+                  const back = byCode.get(bf.to)!; const from = sel.code; selectStation(back); setBf((f) => ({ ...f, to: from }));
+                }}
+                aria-label="Swap From and To" title={canSwap ? "Swap From and To" : swapWhy}>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></svg>
               </button>
+              {!canSwap && <span id="swap-why" className="sr-only">{swapWhy}</span>}
               <StationPicker label="To" allowClear value={bf.to ? { code: bf.to, name: shortName(stationName(bf.to)) } : null} options={toOptions.filter((o) => o.code !== sel.code)}
-                placeholder="Any station" onChange={(c) => setBf((f) => ({ ...f, to: c ?? "" }))} />
+                placeholder="Any station" onChange={(c) => (c ? setBf((f) => ({ ...f, to: c })) : clearTo())} />
               <button type="button" className="go-btn" onClick={searchTrains}>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
                 Search trains
@@ -445,7 +467,7 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
           )}
 
           {nextWeekend && (
-            <button type="button" className="teaser" onClick={() => setTab("holidays")}>
+            <button type="button" className="teaser" onClick={() => goTab("holidays", true)}>
               <DateTile day={nextWeekend.start} />
               <span className="teaser-text">
                 <span className="teaser-k">Next long weekend</span>
@@ -464,7 +486,7 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
             {TABS.map((t, i) => (
               <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-label={t.label} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`}
                 tabIndex={tab === t.id ? 0 : -1} onClick={() => goTab(t.id)} onKeyDown={(e) => onTabKey(e, i)}>
-                <span className="tab-long">{t.label}</span><span className="tab-short" aria-hidden="true">{t.short}</span>
+                {t.icon}<span className="tab-long">{t.label}</span><span className="tab-short" aria-hidden="true">{t.short}</span>
               </button>
             ))}
           </div>
@@ -545,7 +567,7 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
                   </div>
                   <div className="drawer-foot">
                     <span>{rows.length} of {allRows.length} trains match</span>
-                    <button type="button" className="linkbtn" disabled={!nOpt} onClick={() => { setBf(NO_FILTERS); setQuery(""); }}>Clear filters</button>
+                    {nOpt ? <button type="button" className="linkbtn" onClick={clearFilters}>Clear filters</button> : <span className="drawer-none">No filters on</span>}
                   </div>
                 </div>
               )}
@@ -556,7 +578,7 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
                   {bf.status !== "all" && <button type="button" onClick={() => setBf((f) => ({ ...f, status: "all" }))}>{{ upcoming: "Not departed", soon: "Opening soon", open: "Open now", all: "" }[bf.status]} ×</button>}
                   {bf.dayparts.map((p) => <button key={p} type="button" onClick={() => setBf((f) => ({ ...f, dayparts: f.dayparts.filter((x) => x !== p) }))}>{DAYPARTS.find((x) => x.id === p)!.label} ×</button>)}
                   {bf.kinds.map((k) => <button key={k} type="button" onClick={() => setBf((f) => ({ ...f, kinds: f.kinds.filter((x) => x !== k) }))}>{k} ×</button>)}
-                  {bf.to && <button type="button" onClick={() => setBf((f) => ({ ...f, to: "" }))}>To {shortName(stationName(bf.to))} ×</button>}
+                  {bf.to && <button type="button" onClick={clearTo}>To {shortName(stationName(bf.to))} ×</button>}
                 </div>
               )}
 
@@ -573,7 +595,18 @@ function Explorer({ data, onData }: { data: Dataset; onData: (d: Dataset) => voi
                 {rows.length === 0 ? (
                   <div className="empty">
                     <b>No trains match.</b>
-                    {nOpt ? <button type="button" className="linkbtn" onClick={() => { setBf(NO_FILTERS); setQuery(""); }}>Clear filters</button> : <span>Turn off “Reserved only” in Filters, or try another date.</span>}
+                    {nOpt ? (
+                      <button type="button" className="linkbtn" onClick={clearFilters}>Clear filters</button>
+                    ) : (
+                      <>
+                        <span>{reservedOnly || runningOnly ? "Try showing more trains, or another date." : "No trains stop here on this date. Try another date."}</span>
+                        <span className="empty-acts">
+                          {reservedOnly && <button type="button" className="chip-f" onClick={() => setReservedOnly(false)}>Include unreserved trains</button>}
+                          {runningOnly && <button type="button" className="chip-f" onClick={() => setRunningOnly(false)}>Include trains not running this date</button>}
+                          <button type="button" className="chip-f" onClick={() => setTravelDay(addDays(travelDay, 1))}>Next day</button>
+                        </span>
+                      </>
+                    )}
                   </div>
                 ) : (
                   secs.map((sec) => (

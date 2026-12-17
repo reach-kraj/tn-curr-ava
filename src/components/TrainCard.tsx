@@ -4,6 +4,7 @@ import { memo, useState } from "react";
 import FlapTime from "./FlapTime";
 import Signal from "./Signal";
 import BookButton from "./BookButton";
+import CheckIcon from "./CheckIcon";
 import { googleCalendarUrl, icsFile, icsFileName, reminderText, type ReminderInput } from "@/lib/reminders";
 import type { Station, TrainStop } from "@/lib/types";
 import {
@@ -31,6 +32,7 @@ function TrainCard({ d, here, travelDay, now, open, stops, stationName, onToggle
   const st = status(d, now);
   const detailsId = `train-${d.ti}`;
   const [shared, setShared] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   // keep the details mounted while they fold away, then unmount (no motion → unmount at once)
   const [shown, setShown] = useState(open);
   if (open && !shown) setShown(true);
@@ -53,6 +55,8 @@ function TrainCard({ d, here, travelDay, now, open, stops, stationName, onToggle
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
   };
   const share = async () => {
     const { title, body } = reminderText(reminder());
@@ -147,12 +151,12 @@ function TrainCard({ d, here, travelDay, now, open, stops, stationName, onToggle
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
                     Google Calendar<span className="sr-only"> (opens in a new tab)</span>
                   </a>
-                  <button type="button" className="rbtn" onClick={downloadIcs}>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3" /></svg>
-                    Phone alarm
+                  <button type="button" className={`rbtn${saved ? " feedback-pulse" : ""}`} onClick={downloadIcs}>
+                    {saved ? <CheckIcon key="ok" /> : <svg key="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3" /></svg>}
+                    <span aria-live="polite">{saved ? "Alarm file saved" : "Phone alarm"}</span>
                   </button>
-                  <button type="button" className="rbtn" onClick={share}>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14" /></svg>
+                  <button type="button" className={`rbtn${shared === "Copied" ? " feedback-pulse" : ""}`} onClick={share}>
+                    {shared === "Copied" ? <CheckIcon key="ok" /> : <svg key="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14" /></svg>}
                     <span aria-live="polite">{shared ?? "Share"}</span>
                   </button>
                 </div>

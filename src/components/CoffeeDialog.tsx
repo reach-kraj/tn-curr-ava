@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import CheckIcon from "./CheckIcon";
 
 const UPI_ID = "kraj280597@oksbi";
 const PAYEE = "Karthickraj Gangadharan";
@@ -51,7 +52,7 @@ export default function CoffeeDialog({ className = "" }: { className?: string })
           <div className="coffee-id">
             <span>UPI ID</span>
             <code>{UPI_ID}</code>
-            <button type="button" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
+            <button type="button" className={copied ? "feedback-pulse" : undefined} onClick={copy}>{copied && <CheckIcon key="ok" size={14} />}{copied ? "Copied" : "Copy"}</button>
           </div>
           <span className="sr-only" aria-live="polite">{copied ? "UPI ID copied" : ""}</span>
         </div>
