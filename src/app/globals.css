@@ -40,6 +40,7 @@
   --gone: #4b5563;
   --gone-soft: #e5e7eb;
   --focus: var(--accent);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);   /* inputs that drop the outline */
   --radius: 14px;
   --shadow: 0 1px 2px rgb(15 26 42 / 0.06), 0 8px 24px rgb(15 26 42 / 0.07);
   --wrap: 1200px;
@@ -77,7 +78,7 @@ h1, h2, h3 { text-wrap: balance; }
 .search { position: relative; }
 .search-ico { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: var(--muted); pointer-events: none; }
 .search input { width: 100%; height: 2.6rem; padding: 0 2.2rem 0 2.4rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 0.95rem; }
-.search input:focus { outline: none; background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search input:focus { outline: none; background: var(--surface); border-color: var(--accent); box-shadow: var(--focus-ring); }
 .sugg { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgb(15 26 42 / 0.16); max-height: min(24rem, 60vh); overflow: hidden auto; }
 .sugg button { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.9rem; border: 0; background: none; text-align: left; }
 .sugg button.on, .sugg button:hover { background: var(--accent-soft); }
@@ -110,7 +111,7 @@ h1, h2, h3 { text-wrap: balance; }
 .picker-box { position: relative; display: flex; align-items: center; }
 .picker-box input { width: 100%; min-width: 0; height: 2.9rem; padding: 0 4.2rem 0 0.9rem; border: 1px solid var(--edge); border-radius: 12px; background: var(--surface); font-weight: 700; font-size: 1rem; text-overflow: ellipsis; }
 .picker-box input::placeholder { font-weight: 500; color: var(--muted); }
-.picker-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); padding-right: 0.9rem; }
+.picker-box input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); padding-right: 0.9rem; }
 .picker-code { position: absolute; right: 2.1rem; font-family: var(--font-mono), monospace; font-size: 0.72rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 0.05rem 0.35rem; pointer-events: none; }
 .picker-box:not(:has(.picker-clear)) .picker-code { right: 0.7rem; }
 .picker-clear { position: absolute; right: 0.4rem; width: 1.6rem; height: 1.6rem; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 1.1rem; }
@@ -225,7 +226,7 @@ h1, h2, h3 { text-wrap: balance; }
 .chip-f:hover { border-color: var(--accent); }
 .chip-f[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .fselect, .fsearch { width: 100%; min-width: 0; height: 2.5rem; border: 1px solid var(--edge); border-radius: 10px; padding: 0 0.75rem; background: var(--surface); }
-.fselect:focus, .fsearch:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fselect:focus, .fsearch:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
 .pill { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; font-size: 0.82rem; font-weight: 600; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 0 0.8rem; cursor: pointer; }
 .pill input { accent-color: var(--accent); margin: 0; width: 1rem; height: 1rem; }
 .pill:has(input:checked) { background: var(--accent-soft); border-color: var(--accent-edge); color: var(--accent); }
@@ -343,7 +344,7 @@ h1, h2, h3 { text-wrap: balance; }
 .planner-form label { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .planner-form label > span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .planner-form input, .planner-form select { height: 2.75rem; min-width: 0; width: 100%; border: 1px solid var(--edge); border-radius: 10px; padding: 0 0.7rem; background: var(--surface); }
-.planner-form input:focus, .planner-form select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.planner-form input:focus, .planner-form select:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
 .planner-result { display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
 .pr-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .pr-k { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -1346,7 +1347,7 @@ body::before {
 /* top search: a clear border so it reads as a field */
 .topbar-search .search input { border: 1px solid #cfd8e4; background: #f6f8fb; box-shadow: inset 0 1px 2px rgb(16 24 40 / 0.05); }
 .topbar-search .search input:hover { border-color: #b7c3d3; }
-.topbar-search .search input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); }
+.topbar-search .search input:focus { border-color: var(--accent); background: var(--surface); box-shadow: var(--focus-ring); }
 
 /* footer train: the buffer stop stays put; only the engine and coaches move */
 .foot-track { overflow-x: clip; }
@@ -1534,4 +1535,43 @@ body::before {
   :root[data-bars="hidden"] .content > .tabs { translate: 0 calc(100% + 1px); box-shadow: none; }
   :root[data-bars="hidden"]:not(:has(.topbar.search-open)) .sec-h { top: env(safe-area-inset-top, 0px); }
   :root[data-bars="hidden"] .undo-region { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ================= typography & polish rules ================= */
+/* Text wrap: body copy avoids a lone last word, short titles get even line lengths.
+   The longhand leaves each element's white-space (e.g. nowrap) alone. */
+body { text-wrap-style: pretty; }
+h1, h2, h3, h4, summary, legend, dt, .nb-name, .row-name, .tname, .teaser-text strong, .empty strong,
+.loader-text, .nf-text, .book-text b, .undo-toast span { text-wrap-style: balance; }
+
+/* Focus ring: inputs without an outline show a ring of the accent colour */
+.tsel-search:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* Full-height screens: small viewport units, so mobile browser bars don't make them jump */
+.state-msg, .nf { min-height: 100vh; min-height: 100svh; }
+.loader { min-height: 72vh; min-height: 72svh; }
+
+/* Codes and numbers in mono: slashed zero so 0 never reads as O */
+.kbd-hint, .sugg code, .sugg-num, .picker-code, .nameboard-top, .tnum, .flap-cell, .sec-h b, .row-time b,
+.tl-t, .facts b, .route-time, .today-time, .pr-time, .pr-facts dd, .coffee-id code, .tsel-meta,
+.nb-counts-m, .nf-code, .faq-n, .brand-text small { font-variant-numeric: tabular-nums slashed-zero; }
+
+/* Eased gradients: extra stops follow an ease curve, so fades have no hard band */
+.journey-bar { background: linear-gradient(180deg,
+  rgb(218 227 245 / 0.75) 0%, rgb(220 229 245 / 0.66) 19%, rgb(222 230 245 / 0.53) 34%,
+  rgb(224 232 245 / 0.4) 47%, rgb(226 233 245 / 0.26) 60%, rgb(226 233 245 / 0.14) 73%,
+  rgb(226 233 245 / 0.05) 87%, transparent 100%); }
+
+/* Tinted shadows on colour backgrounds */
+.today-card { box-shadow: 0 18px 40px -8px rgb(88 28 135 / 0.38); }
+
+/* Nothing scrolls sideways: on the narrowest phones (≤340px) the one-row top bar
+   tightens so Sync stays on screen */
+@media (max-width: 340px) {
+  .topbar-in.wrap { padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)); }
+  .topbar-in { column-gap: 0.3rem; }
+  .brand { gap: 0.3rem; }
+  .brand .train-logo { height: 15px; }
+  .brand-text b { font-size: 1.2rem; }
+  .search-toggle, .topbar-sync .sync-btn { width: 2.25rem; height: 2.25rem; }
 }
